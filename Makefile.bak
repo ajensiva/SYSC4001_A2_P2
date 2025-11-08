@@ -1,0 +1,36 @@
+CC=gcc
+CFLAGS=-std=c11 -O2 -Wall -Wextra -pedantic -Iinclude
+BIN=bin
+
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
+  LDFLAGS=
+else
+  LDFLAGS=-lrt
+endif
+
+all: p1_basic p2_child p1_wait p1_shm p2_shm p1_shm_sem p2_shm_sem
+
+p1_basic: src/p1_basic.c
+	$(CC) $(CFLAGS) $< -o $(BIN)/$@
+
+p2_child: src/p2_child.c
+	$(CC) $(CFLAGS) $< -o $(BIN)/$@
+
+p1_wait: src/p1_wait.c
+	$(CC) $(CFLAGS) $< -o $(BIN)/$@
+
+p1_shm: src/p1_shm.c include/ipc_keys.h
+	$(CC) $(CFLAGS) src/p1_shm.c -o $(BIN)/$@ $(LDFLAGS)
+
+p2_shm: src/p2_shm.c include/ipc_keys.h
+	$(CC) $(CFLAGS) src/p2_shm.c -o $(BIN)/$@ $(LDFLAGS)
+
+p1_shm_sem: src/p1_shm_sem.c include/ipc_keys.h
+	$(CC) $(CFLAGS) src/p1_shm_sem.c -o $(BIN)/$@ $(LDFLAGS)
+
+p2_shm_sem: src/p2_shm_sem.c include/ipc_keys.h
+	$(CC) $(CFLAGS) src/p2_shm_sem.c -o $(BIN)/$@ $(LDFLAGS)
+
+clean:
+	rm -f $(BIN)/*
